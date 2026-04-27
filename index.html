@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS | Hospitality Crisis Command Center</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #0A0E1A;
+            --bg-panel: rgba(18, 25, 43, 0.85);
+            --bg-card: rgba(30, 41, 59, 0.5);
+            --border: rgba(45, 55, 72, 0.6);
+            --gold: #D4A843;
+            --gold-muted: rgba(212, 168, 67, 0.2);
+            --red: #FF2D55;
+            --red-glow: rgba(255, 45, 85, 0.4);
+            --amber: #F59E0B;
+            --yellow: #FCD34D;
+            --teal: #00D4FF;
+            --teal-glow: rgba(0, 212, 255, 0.3);
+            --text-main: #E2E8F0;
+            --text-dim: #94A3B8;
+            --font-header: 'Rajdhani', sans-serif;
+            --font-body: 'IBM Plex Sans', sans-serif;
+            --glass-blur: blur(12px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* UTILS */
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-4 { gap: 1rem; }
+        .p-4 { padding: 1rem; }
+        .p-2 { padding: 0.5rem; }
+        .hidden { display: none; }
+        .relative { position: relative; }
+        .w-full { width: 100%; }
+        .h-full { height: 100%; }
+
+        /* HEADER / METRICS BAR */
+        header {
+            height: 70px;
+            background: linear-gradient(180deg, rgba(16, 24, 39, 1) 0%, rgba(10, 14, 26, 0.5) 100%);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.5rem;
+            z-index: 100;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-text {
+            font-family: var(--font-header);
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            color: var(--gold);
+            font-weight: 700;
+        }
+
+        .metrics-bar {
+            display: flex;
+            gap: 2rem;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.5rem 1.5rem;
+            border-radius: 4px;
+            border-left: 3px solid var(--gold);
+        }
+
+        .metric-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .metric-label {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .metric-value {
+            font-family: var(--font-header);
+            font-size: 1.1rem;
+            color: var(--text-main);
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .sos-btn {
+            background: var(--red);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            font-family: var(--font-header);
+            font-weight: 700;
+            font-size: 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--red-glow);
+            transition: all 0.2s;
+            animation: pulse-red 2s infinite;
+        }
+
+        .sos-btn:hover {
+            transform: scale(1.05);
+            background: #ff4d6d;
+        }
+
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(255, 45, 85, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 45, 85, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 45, 85, 0); }
+        }
+
+        /* MAIN DASHBOARD LAYOUT */
+        main {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 320px 1fr 300px;
+            gap: 1px;
+            background: var(--border);
+            overflow: hidden;
+        }
+
+        .panel {
+            background: var(--bg-panel);
+            backdrop-filter: var(--glass-blur);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 1rem;
+            background: rgba(0,0,0,0.2);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            font-family: var(--font-header);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-size: 0.9rem;
+            color: var(--gold);
+        }
+
+        .scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+        /* INCIDENT CARDS */
+        .incident-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+            animation: slide-in 0.3s cubic-bezier(0, 0, 0.2, 1);
+        }
+
+        @keyframes slide-in {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .incident-card:hover {
+            border-color: var(--teal);
+            background: rgba(30, 41, 59, 0.8);
+        }
+
+        .incident-card.critical { border-left: 4px solid var(--red); }
+        .incident-card.high { border-left: 4px solid var(--amber); }
+        .incident-card.medium { border-left: 4px solid var(--yellow); }
+
+        .incident-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .incident-type {
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .severity-badge {
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            border-radius: 3px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .severity-badge.critical { background: var(--red); color: white; animation: breathe-red 2s infinite; }
+        .severity-badge.high { background: var(--amber); color: black; }
+        .severity-badge.medium { background: var(--yellow); color: black; }
+
+        @keyframes breathe-red {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(0.95); }
+        }
+
+        .incident-location {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-bottom: 0.5rem;
+        }
+
+        .incident-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* MAP CENTER */
+        .map-panel {
+            position: relative;
+            background: radial-gradient(circle at center, #1b263b 0%, #0a0e1a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        svg#hotel-map {
+            width: 100%;
+            height: 100%;
+            max-width: 800px;
+            filter: drop-shadow(0 0 20px rgba(0,0,0,0.5));
+        }
+
+        .map-zone {
+            fill: #1e293b;
+            stroke: var(--border);
+            stroke-width: 1;
+            transition: all 0.3s;
+        }
+
+        .map-zone:hover {
+            fill: #2d3748;
+            stroke: var(--teal);
+        }
+
+        .map-label {
+            font-family: var(--font-header);
+            font-size: 12px;
+            fill: var(--text-dim);
+            pointer-events: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .incident-marker {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .marker-pulse {
+            animation: marker-glow 1.5s infinite;
+        }
+
+        @keyframes marker-glow {
+            0% { r: 6; opacity: 1; }
+            100% { r: 20; opacity: 0; }
+        }
+
+        /* STAFF PANEL */
+        .staff-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s;
+        }
+
+        .staff-card:hover { background: rgba(255,255,255,0.03); }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--gold-muted);
+            border: 1px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--gold);
+            font-family: var(--font-header);
+        }
+
+        .staff-info { flex: 1; }
+        .staff-name { font-size: 0.85rem; font-weight: 500; }
+        .staff-role { font-size: 0.7rem; color: var(--text-dim); }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        .status-dot.available { background: var(--teal); box-shadow: 0 0 5px var(--teal); }
+        .status-dot.responding { background: var(--red); }
+        .status-dot.off { background: var(--text-dim); }
+
+        /* COMMAND LOG DRAWER */
+        .log-drawer {
+            height: 40px;
+            background: #0D1117;
+            border-top: 1px solid var(--border);
+            transition: height 0.3s ease-in-out;
+            position: relative;
+            z-index: 50;
+        }
+
+        .log-drawer.expanded { height: 200px; }
+
+        .log-header {
+            height: 40px;
+            display: flex;
+            align-items: center;
+            padding: 0 1.5rem;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .log-content {
+            padding: 1rem;
+            height: 160px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.75rem;
+            line-height: 1.4;
+            color: #8B949E;
+        }
+
+        .log-entry { margin-bottom: 0.25rem; }
+        .log-time { color: var(--teal); margin-right: 1rem; }
+        .log-msg.system { color: var(--gold); }
+        .log-msg.alert { color: var(--red); }
+
+        /* MODALS */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal {
+            background: #161B22;
+            border: 1px solid var(--border);
+            width: 600px;
+            max-width: 90vw;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .modal-header {
+            padding: 1.25rem;
+            background: rgba(212, 168, 67, 0.05);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body { padding: 1.5rem; }
+
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            background: rgba(0,0,0,0.2);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: var(--font-header);
+            font-weight: 600;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary { background: var(--teal); color: #000; }
+        .btn-secondary { background: transparent; border-color: var(--border); color: var(--text-main); }
+        .btn-danger { background: var(--red); color: white; }
+
+        /* SOS MODAL SPECIFIC */
+        .sos-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .sos-option {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .sos-option:hover { border-color: var(--red); background: rgba(255,45,85,0.1); }
+        .sos-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+
+        /* FORM CONTROLS */
+        .form-group { margin-bottom: 1.25rem; }
+        .form-label { display: block; font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.4rem; text-transform: uppercase; }
+        .form-input {
+            width: 100%;
+            background: #0D1117;
+            border: 1px solid var(--border);
+            padding: 0.75rem;
+            color: var(--text-main);
+            border-radius: 4px;
+        }
+        select.form-input { appearance: none; }
+
+        /* TOASTS */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+        }
+
+        .toast {
+            background: #161B22;
+            border-left: 4px solid var(--teal);
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            min-width: 250px;
+            animation: toast-in 0.3s ease-out;
+        }
+
+        @keyframes toast-in {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* DRILL MODE TOGGLE */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 22px;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #333;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px; width: 16px;
+            left: 3px; bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider { background-color: var(--teal); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        .drill-label { font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; }
+
+        /* ACTIVITY LOG IN MODAL */
+        .activity-feed {
+            max-height: 150px;
+            overflow-y: auto;
+            background: rgba(0,0,0,0.2);
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        .activity-item {
+            padding: 0.3rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .activity-time { color: var(--teal); font-size: 0.7rem; margin-right: 0.5rem; }
+
+        /* FULL PAGE FLASH */
+        .flash-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(255,45,85,0.15);
+            pointer-events: none;
+            z-index: 5000;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .flash-active {
+            opacity: 1;
+            animation: emergency-ring 1s infinite;
+        }
+
+        @keyframes emergency-ring {
+            0%, 100% { opacity: 0.15; }
+            50% { opacity: 0.3; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="flash" class="flash-overlay"></div>
+
+    <header>
+        <div class="logo-section">
+            <div class="logo-text">NEXUS</div>
+            <div style="width: 1px; height: 25px; background: var(--border);"></div>
+            <div style="font-size: 0.7rem; color: var(--text-dim); letter-spacing: 1px;">
+                COMMAND CENTER<br>V.2.4 LIVE
+            </div>
+        </div>
+
+        <div class="metrics-bar">
+            <div class="metric-item">
+                <span class="metric-label">Active</span>
+                <span class="metric-value" id="count-active">0</span>
+            </div>
+            <div class="metric-item">
+                <span class="metric-label">Responding</span>
+                <span class="metric-value text-teal" id="count-staff-inc">0</span>
+            </div>
+            <div class="metric-item">
+                <span class="metric-label">Avg Resp</span>
+                <span class="metric-value" id="count-resp">2m 14s</span>
+            </div>
+            <div class="metric-item">
+                <span class="metric-label">Resolved</span>
+                <span class="metric-value text-gold" id="count-resolved">12</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="flex items-center gap-2">
+                <span class="drill-label">Simulation Mode</span>
+                <label class="switch">
+                    <input type="checkbox" id="drill-toggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <button class="sos-btn" id="guest-sos-trigger">GUEST SOS</button>
+            <div class="relative" style="cursor: pointer;">
+                <svg viewBox="0 0 24 24" width="22" height="22" stroke="var(--text-dim)" stroke-width="2" fill="none"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                <div id="notif-badge" style="position: absolute; top: -5px; right: -5px; background: var(--red); color: white; font-size: 10px; padding: 2px 5px; border-radius: 10px; font-weight: 700; display: none;">0</div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- LEFT: INCIDENT FEED -->
+        <section class="panel">
+            <div class="panel-header">
+                <span class="panel-title">Active Incidents</span>
+                <span style="font-size: 0.7rem; color: var(--teal); font-weight: 600;">LIVE FEED</span>
+            </div>
+            <div class="scroll-area" id="incident-feed">
+                <!-- Incidents injected here -->
+            </div>
+        </section>
+
+        <!-- CENTER: VENUE MAP -->
+        <section class="map-panel">
+            <svg id="hotel-map" viewBox="0 0 800 600">
+                <!-- BASE CONTOURS -->
+                <path class="map-zone" d="M50 50 L750 50 L750 550 L50 550 Z" />
+                
+                <!-- ZONES -->
+                <!-- LOBBY -->
+                <g id="zone-lobby">
+                    <rect class="map-zone" x="300" y="350" width="200" height="150" />
+                    <text x="400" y="425" class="map-label" text-anchor="middle">Lobby</text>
+                </g>
+                <!-- POOL -->
+                <g id="zone-pool">
+                    <rect class="map-zone" x="550" y="320" width="150" height="180" style="fill: rgba(0, 212, 255, 0.1); stroke: var(--teal);" />
+                    <text x="625" y="410" class="map-label" text-anchor="middle">Pool Deck</text>
+                </g>
+                <!-- RESTAURANT -->
+                <g id="zone-restaurant">
+                    <rect class="map-zone" x="100" y="350" width="150" height="150" />
+                    <text x="175" y="425" class="map-label" text-anchor="middle">Azure Bistro</text>
+                </g>
+                <!-- CONFERENCE -->
+                <g id="zone-conference">
+                    <rect class="map-zone" x="100" y="100" width="250" height="200" />
+                    <text x="225" y="200" class="map-label" text-anchor="middle">Grand Ballroom</text>
+                </g>
+                <!-- FLOORS / ROOMS -->
+                <g id="zone-floors">
+                    <rect class="map-zone" x="400" y="100" width="300" height="200" />
+                    <text x="550" y="150" class="map-label" text-anchor="middle">Accommodation 1-5</text>
+                </g>
+                <!-- PARKING -->
+                <g id="zone-parking">
+                    <rect class="map-zone" x="100" y="520" width="600" height="30" />
+                    <text x="400" y="540" class="map-label" text-anchor="middle">Level B1 - Parking</text>
+                </g>
+
+                <!-- MARKERS (Dynamic) -->
+                <g id="markers-layer"></g>
+            </svg>
+        </section>
+
+        <!-- RIGHT: STAFF PANEL -->
+        <section class="panel">
+            <div class="panel-header">
+                <span class="panel-title">On-Duty Staff</span>
+                <span style="font-size: 0.7rem; color: var(--text-dim);">Total: 8</span>
+            </div>
+            <div class="scroll-area" id="staff-list">
+                <!-- Staff injected here -->
+            </div>
+        </section>
+    </main>
+
+    <!-- BOTTOM: LOG DRAWER -->
+    <div class="log-drawer" id="log-drawer">
+        <div class="log-header" onclick="toggleDrawer()">
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="var(--gold)" stroke-width="2" fill="none" style="margin-right: 10px;"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+            <span style="font-family: var(--font-header); font-size: 0.75rem; color: var(--gold); letter-spacing: 1px;">SYSTEM_COMM_LOGS</span>
+            <div style="flex: 1"></div>
+            <span style="font-size: 0.6rem; color: var(--text-dim);">CLICK TO EXPAND</span>
+        </div>
+        <div class="log-content" id="log-content">
+            <!-- Logs injected here -->
+        </div>
+    </div>
+
+    <!-- MODAL: INCIDENT DETAIL -->
+    <div class="overlay hidden" id="incident-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="flex items-center gap-2">
+                    <span id="modal-severity-tag" class="severity-badge">---</span>
+                    <h3 id="modal-title" style="font-family: var(--font-header); letter-spacing: 1px;">INCIDENT DETAILS</h3>
+                </div>
+                <button onclick="closeModal('incident-modal')" style="background: none; border: none; color: var(--text-dim); cursor: pointer;">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <span class="form-label">Location</span>
+                        <div id="modal-loc" style="font-weight: 500;">---</div>
+                    </div>
+                    <div>
+                        <span class="form-label">Reported By</span>
+                        <div id="modal-reporter">---</div>
+                    </div>
+                    <div>
+                        <span class="form-label">Time Elapsed</span>
+                        <div id="modal-elapsed" style="color: var(--teal);">0s</div>
+                    </div>
+                    <div>
+                        <span class="form-label">Current Status</span>
+                        <select class="form-input" id="status-select">
+                            <option value="Reported">Reported</option>
+                            <option value="Acknowledged">Acknowledged</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Resolved">Resolved</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <span class="form-label">Description</span>
+                    <p id="modal-desc" style="font-size: 0.9rem; line-height: 1.5; color: var(--text-dim);"></p>
+                </div>
+
+                <div class="form-group">
+                    <span class="form-label">Activity Log</span>
+                    <div class="activity-feed" id="modal-activity">
+                        <!-- Activity entries -->
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <span class="form-label">Add Note</span>
+                    <input type="text" class="form-input" placeholder="Enter status update or note..." id="note-input">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="escalate911()">ESCALATE TO 911</button>
+                <button class="btn btn-primary" id="btn-assign">ASSIGN TO ME</button>
+                <button class="btn btn-danger" id="btn-resolve">RESOLVE CASE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: GUEST SOS -->
+    <div class="overlay hidden" id="sos-modal">
+        <div class="modal" style="width: 500px;">
+            <div class="modal-header" style="background: rgba(255,45,85, 0.1);">
+                <h3 style="color: var(--red); font-family: var(--font-header);">EMERGENCY SOS TRIGGER</h3>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 0.85rem; color: var(--text-dim); margin-bottom: 1rem;">Select the type of emergency for immediate dispatch to your current location (Room 412).</p>
+                <div class="sos-grid">
+                    <div class="sos-option" onclick="triggerSOS('Medical', 'Room 412', 'Critical')">
+                        <div class="sos-icon">🚑</div>
+                        <div style="font-weight: 600;">MEDICAL</div>
+                    </div>
+                    <div class="sos-option" onclick="triggerSOS('Fire', 'Room 412', 'Critical')">
+                        <div class="sos-icon">🔥</div>
+                        <div style="font-weight: 600;">FIRE</div>
+                    </div>
+                    <div class="sos-option" onclick="triggerSOS('Security', 'Room 412', 'High')">
+                        <div class="sos-icon">👮</div>
+                        <div style="font-weight: 600;">SECURITY</div>
+                    </div>
+                    <div class="sos-option" onclick="triggerSOS('Other', 'Room 412', 'Medium')">
+                        <div class="sos-icon">⚠️</div>
+                        <div style="font-weight: 600;">OTHER</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" style="width: 100%" onclick="closeModal('sos-modal')">CANCEL</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+        // APP STATE
+        let incidents = [
+            {
+                id: 'INC-7021',
+                type: 'Medical Emergency',
+                location: 'Grand Ballroom',
+                zone: 'conference',
+                severity: 'Critical',
+                reporter: 'Automated Sensor E-12',
+                description: 'Vital sign alert triggered from floor sensor. Possible fall detected near west exit.',
+                status: 'Reported',
+                assignedTo: null,
+                timestamp: Date.now() - 240000,
+                activity: [{ time: Date.now() - 240000, msg: 'Incident reported by system.' }]
+            },
+            {
+                id: 'INC-7022',
+                type: 'Maintenance',
+                location: 'Accommodation Floor 4',
+                zone: 'floors',
+                severity: 'Medium',
+                reporter: 'Guest: David Chen',
+                description: 'Burst pipe in room 408 causing water ingress into hallway.',
+                status: 'Acknowledged',
+                assignedTo: 'Carlos M.',
+                timestamp: Date.now() - 600000,
+                activity: [
+                    { time: Date.now() - 600000, msg: 'Guest reported via mobile app.' },
+                    { time: Date.now() - 120000, msg: 'Carlos M. claimed incident.' }
+                ]
+            },
+            {
+                id: 'INC-7023',
+                type: 'Security Alert',
+                location: 'Level B1 - Parking',
+                zone: 'parking',
+                severity: 'High',
+                reporter: 'Staff: Sarah Jenkins',
+                description: 'Suspicious individual loitering near service elevator for 15+ minutes.',
+                status: 'In Progress',
+                assignedTo: 'Sarah J.',
+                timestamp: Date.now() - 180000,
+                activity: [
+                    { time: Date.now() - 180000, msg: 'Staff report filed.' },
+                    { time: Date.now() - 160000, msg: 'Unit dispatched to B1.' }
+                ]
+            }
+        ];
+
+        const staff = [
+            { name: 'Sarah Jenkins', role: 'Security Chief', status: 'responding', initial: 'SJ' },
+            { name: 'Carlos Mendez', role: 'Maintenance', status: 'responding', initial: 'CM' },
+            { name: 'Dr. Ellie Sattler', role: 'Medical', status: 'available', initial: 'ES' },
+            { name: 'Robert Muldoon', role: 'Security', status: 'available', initial: 'RM' },
+            { name: 'Maria Garcia', role: 'Floor Manager', status: 'available', initial: 'MG' },
+            { name: 'Jason Stat', role: 'Concierge', status: 'available', initial: 'JS' },
+            { name: 'Amelia Pond', role: 'Medical', status: 'off', initial: 'AP' },
+            { name: 'The Doctor', role: 'Special Ops', status: 'off', initial: 'DR' }
+        ];
+
+        let resolvedCount = 12;
+        let drillMode = false;
+        let activeModalIncident = null;
+
+        const zoneCoords = {
+            'lobby': { x: 400, y: 425 },
+            'pool': { x: 625, y: 410 },
+            'restaurant': { x: 175, y: 425 },
+            'conference': { x: 225, y: 200 },
+            'floors': { x: 550, y: 150 },
+            'parking': { x: 400, y: 535 }
+        };
+
+        // UI HELPERS
+        function formatTime(ms) {
+            const sec = Math.floor((Date.now() - ms) / 1000);
+            if (sec < 60) return `${sec}s ago`;
+            const min = Math.floor(sec / 60);
+            return `${min}m ${sec % 60}s ago`;
+        }
+
+        function createToast(title, msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            if (type === 'critical') toast.style.borderColor = 'var(--red)';
+            toast.innerHTML = `
+                <div style="font-weight: 700; font-size: 0.85rem; margin-bottom: 2px;">${title}</div>
+                <div style="font-size: 0.75rem; color: var(--text-dim);">${msg}</div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+        }
+
+        function pushLog(msg, type = 'default') {
+            const container = document.getElementById('log-content');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            const timeStr = new Date().toLocaleTimeString([], { hour12: false });
+            entry.innerHTML = `<span class="log-time">[${timeStr}]</span><span class="log-msg ${type}">${msg}</span>`;
+            container.prepend(entry);
+        }
+
+        // RENDERING
+        function renderIncidents() {
+            const feed = document.getElementById('incident-feed');
+            const layer = document.getElementById('markers-layer');
+            feed.innerHTML = '';
+            layer.innerHTML = '';
+
+            let hasCritical = false;
+
+            incidents.forEach(inc => {
+                const card = document.createElement('div');
+                card.className = `incident-card ${inc.severity.toLowerCase()}`;
+                card.onclick = () => openIncidentModal(inc);
+                card.innerHTML = `
+                    <div class="incident-header">
+                        <span class="incident-type">${inc.type}</span>
+                        <span class="severity-badge ${inc.severity.toLowerCase()}">${inc.severity}</span>
+                    </div>
+                    <div class="incident-location">${inc.location}</div>
+                    <div class="incident-meta">
+                        <span>ID: ${inc.id}</span>
+                        <span id="timer-${inc.id}">${formatTime(inc.timestamp)}</span>
+                    </div>
+                `;
+                feed.appendChild(card);
+
+                // Map Marker
+                const coords = zoneCoords[inc.zone];
+                const marker = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                marker.setAttribute('class', 'incident-marker');
+                marker.onclick = () => openIncidentModal(inc);
+                
+                const color = inc.severity === 'Critical' ? 'var(--red)' : inc.severity === 'High' ? 'var(--amber)' : 'var(--yellow)';
+                
+                marker.innerHTML = `
+                    <circle cx="${coords.x}" cy="${coords.y}" r="6" fill="${color}" />
+                    <circle cx="${coords.x}" cy="${coords.y}" r="6" fill="none" stroke="${color}" stroke-width="2" class="marker-pulse" />
+                `;
+                layer.appendChild(marker);
+
+                if (inc.severity === 'Critical') hasCritical = true;
+            });
+
+            document.getElementById('count-active').innerText = incidents.length;
+            document.getElementById('count-staff-inc').innerText = incidents.filter(i => i.assignedTo).length;
+            
+            const flash = document.getElementById('flash');
+            if (hasCritical) flash.classList.add('flash-active');
+            else flash.classList.remove('flash-active');
+        }
+
+        function renderStaff() {
+            const list = document.getElementById('staff-list');
+            list.innerHTML = '';
+            staff.forEach(s => {
+                const card = document.createElement('div');
+                card.className = 'staff-card';
+                card.innerHTML = `
+                    <div class="avatar">${s.initial}</div>
+                    <div class="staff-info">
+                        <div class="staff-name">${s.name}</div>
+                        <div class="staff-role">${s.role}</div>
+                    </div>
+                    <div class="status-dot ${s.status}"></div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        // MODAL LOGIC
+        function openIncidentModal(inc) {
+            activeModalIncident = inc;
+            const modal = document.getElementById('incident-modal');
+            modal.classList.remove('hidden');
+            
+            document.getElementById('modal-severity-tag').className = `severity-badge ${inc.severity.toLowerCase()}`;
+            document.getElementById('modal-severity-tag').innerText = inc.severity;
+            document.getElementById('modal-title').innerText = `INCIDENT ${inc.id}`;
+            document.getElementById('modal-loc').innerText = inc.location;
+            document.getElementById('modal-reporter').innerText = inc.reporter;
+            document.getElementById('modal-desc').innerText = inc.description;
+            document.getElementById('modal-elapsed').innerText = formatTime(inc.timestamp);
+            document.getElementById('status-select').value = inc.status;
+
+            const activityArea = document.getElementById('modal-activity');
+            activityArea.innerHTML = '';
+            inc.activity.forEach(a => {
+                const item = document.createElement('div');
+                item.className = 'activity-item';
+                item.innerHTML = `<span class="activity-time">${new Date(a.time).toLocaleTimeString([])}</span><span style="color: var(--text-main)">${a.msg}</span>`;
+                activityArea.prepend(item);
+            });
+
+            document.getElementById('btn-assign').innerText = inc.assignedTo ? `ASSIGNED TO: ${inc.assignedTo}` : 'ASSIGN TO ME';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            activeModalIncident = null;
+        }
+
+        // ACTIONS
+        function toggleDrawer() {
+            document.getElementById('log-drawer').classList.toggle('expanded');
+        }
+
+        function triggerSOS(type, loc, severity) {
+            const id = 'INC-' + Math.floor(1000 + Math.random() * 9000);
+            const newInc = {
+                id,
+                type: type + ' Emergency',
+                location: loc,
+                zone: 'floors',
+                severity,
+                reporter: 'Guest (Direct SOS)',
+                description: `${type} assistance requested immediately by guest. Location verified via proximity scan.`,
+                status: 'Reported',
+                assignedTo: null,
+                timestamp: Date.now(),
+                activity: [{ time: Date.now(), msg: 'SOS Triggered by Guest.' }]
+            };
+            incidents.unshift(newInc);
+            renderIncidents();
+            createToast('GUEST SOS TRIGGERED', `New ${type} emergency at ${loc}`, 'critical');
+            pushLog(`GUEST_SOS: ${type} incident generated at ${loc}. Severity: ${severity}`, 'alert');
+            closeModal('sos-modal');
+            
+            // Audio-visual feedback
+            const notif = document.getElementById('notif-badge');
+            notif.innerText = parseInt(notif.innerText) + 1;
+            notif.style.display = 'block';
+        }
+
+        document.getElementById('guest-sos-trigger').onclick = () => {
+            document.getElementById('sos-modal').classList.remove('hidden');
+        };
+
+        document.getElementById('btn-resolve').onclick = () => {
+            if (!activeModalIncident) return;
+            incidents = incidents.filter(i => i.id !== activeModalIncident.id);
+            resolvedCount++;
+            document.getElementById('count-resolved').innerText = resolvedCount;
+            pushLog(`INCIDENT_RESOLVED: ${activeModalIncident.id} closed by system operator.`, 'system');
+            createToast('Incident Resolved', `${activeModalIncident.id} has been cleared.`, 'info');
+            renderIncidents();
+            closeModal('incident-modal');
+        };
+
+        document.getElementById('btn-assign').onclick = function() {
+            if (!activeModalIncident || activeModalIncident.assignedTo) return;
+            activeModalIncident.assignedTo = 'System Admin'; // Simulated
+            activeModalIncident.status = 'Acknowledged';
+            activeModalIncident.activity.push({ time: Date.now(), msg: 'System Admin claimed responsibility.' });
+            pushLog(`ASSIGNMENT: ${activeModalIncident.id} assigned to System Admin.`, 'default');
+            renderIncidents();
+            openIncidentModal(activeModalIncident); // refresh
+        };
+
+        function escalate911() {
+            if (!activeModalIncident) return;
+            activeModalIncident.activity.push({ time: Date.now(), msg: 'EXTERNAL ESCALATION: Emergency services (911) notified.' });
+            pushLog(`ESCALATION: Emergency services triggered for ${activeModalIncident.id}.`, 'alert');
+            createToast('911 ESCALATED', `External units notified for ${activeModalIncident.id}`, 'critical');
+            openIncidentModal(activeModalIncident);
+        }
+
+        // SIMULATION ENGINE
+        document.getElementById('drill-toggle').onchange = (e) => {
+            drillMode = e.target.checked;
+            pushLog(`SIMULATION_MODE: ${drillMode ? 'Enabled' : 'Disabled'}`, 'system');
+        };
+
+        setInterval(() => {
+            if (drillMode && Math.random() > 0.7) {
+                const types = ['Fire', 'Medical', 'Security', 'Maintenance'];
+                const severities = ['Critical', 'High', 'Medium'];
+                const zones = Object.keys(zoneCoords);
+                const locs = ['Room 502', 'Lobby Bar', 'Kitchen', 'Service Lift', 'South Wing'];
+                
+                const t = types[Math.floor(Math.random() * types.length)];
+                const s = severities[Math.floor(Math.random() * severities.length)];
+                const z = zones[Math.floor(Math.random() * zones.length)];
+                const l = locs[Math.floor(Math.random() * locs.length)];
+                
+                triggerSOS(t, l, s);
+            }
+        }, 5000);
+
+        setInterval(() => {
+            incidents.forEach(inc => {
+                const el = document.getElementById(`timer-${inc.id}`);
+                if (el) el.innerText = formatTime(inc.timestamp);
+            });
+            if (activeModalIncident) {
+                document.getElementById('modal-elapsed').innerText = formatTime(activeModalIncident.timestamp);
+            }
+        }, 1000);
+
+        // INITIAL BOOT
+        renderIncidents();
+        renderStaff();
+        pushLog('NEXUS_OS: Terminal initialized. Connection to venue sensors: OK.', 'system');
+        pushLog('Welcome, System Administrator.', 'system');
+
+    </script>
+</body>
+</html>
